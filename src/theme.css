@@ -1,0 +1,357 @@
+/*
+  Mealie: Clay and Sage (full visual restyle)
+  Tested against Mealie v3.33 (Vuetify 3 frontend).
+
+  How it works
+  - Colors come from Mealie's own theme variables (--v-theme-primary, -accent, ...), so the
+    THEME_LIGHT_* / THEME_DARK_* values you set in Mealie still drive the palette.
+    Pair this file with mealie-clay-and-sage-theme.yml (sage = primary, clay = accent) for the intended look.
+  - Everything is inside @media screen, so printed recipes keep Mealie's own print layout.
+  - Selectors use Vuetify component classes plus a few Mealie hooks (.recipe-card-*, .fixed-bar,
+    .rating-display, .ingredient-list-item). A Mealie upgrade can rename those; if something looks
+    off after an upgrade, it will be one rule in the matching section below.
+
+  Fonts: this file falls back to system fonts. dist/mealie-clay-and-sage.css puts the bundled
+  Newsreader and Figtree in front of it (see src/fonts.css); the userstyle stays on system fonts
+  so nothing is fetched from third parties.
+
+  The neutral colours are set with ":root .v-theme--light" so they win over Vuetify's own theme
+  stylesheet whichever of the two loads first.
+*/
+
+@media screen {
+
+/* ------------------------------------------------------------------ 1. tokens */
+:root {
+  --mp-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", "DejaVu Serif", serif;
+  --mp-r-sm: 10px;
+  --mp-r: 16px;
+  --mp-r-lg: 24px;
+  --mp-r-xl: 28px;
+  --mp-ease: cubic-bezier(.2, .7, .2, 1);
+  /* borders of inputs and other controls: at least 3.7:1 on every surface (WCAG 1.4.11).
+     --mp-line below is decorative only. */
+  --mp-field-border: #8C7F73;
+}
+
+/* Re-skin Vuetify's neutral colors (warm paper and warm ink) so every component inherits them. */
+:root .v-theme--light {
+  --v-theme-background: 251, 248, 243;
+  --v-theme-surface: 255, 255, 255;
+  --v-theme-on-background: 42, 34, 29;
+  --v-theme-on-surface: 42, 34, 29;
+  --v-border-color: 70, 50, 35;
+  --v-border-opacity: .13;
+  --v-medium-emphasis-opacity: .74;
+  --mp-paper-2: #F4EFE7;
+  --mp-ink-2: #6A5E55;
+  --mp-line: rgba(70, 50, 35, .13);
+  --mp-shadow: 0 1px 2px rgba(60, 40, 25, .06), 0 10px 28px -14px rgba(60, 40, 25, .22);
+  --mp-shadow-hover: 0 2px 4px rgba(60, 40, 25, .06), 0 18px 36px -14px rgba(60, 40, 25, .30);
+}
+:root .v-theme--dark {
+  --v-theme-background: 27, 23, 20;
+  --v-theme-surface: 38, 32, 28;
+  --v-theme-on-background: 242, 235, 228;
+  --v-theme-on-surface: 242, 235, 228;
+  --v-border-color: 255, 240, 225;
+  --v-border-opacity: .12;
+  --v-medium-emphasis-opacity: .72;
+  /* dark-mode brand colours are light, so text placed on them must be dark ink, not white */
+  --v-theme-on-primary: 27, 23, 20;
+  --v-theme-on-primary-darken-1: 27, 23, 20;
+  --v-theme-on-primary-lighten-1: 27, 23, 20;
+  --v-theme-on-accent: 27, 23, 20;
+  --v-theme-on-accent-darken-1: 27, 23, 20;
+  --v-theme-on-accent-lighten-1: 27, 23, 20;
+  --v-theme-on-secondary: 27, 23, 20;
+  --v-theme-on-secondary-darken-1: 27, 23, 20;
+  --v-theme-on-secondary-lighten-1: 27, 23, 20;
+  --v-theme-on-success: 27, 23, 20;
+  --v-theme-on-success-darken-1: 27, 23, 20;
+  --v-theme-on-success-lighten-1: 27, 23, 20;
+  --v-theme-on-info: 27, 23, 20;
+  --v-theme-on-info-darken-1: 27, 23, 20;
+  --v-theme-on-info-lighten-1: 27, 23, 20;
+  --v-theme-on-warning: 27, 23, 20;
+  --v-theme-on-warning-darken-1: 27, 23, 20;
+  --v-theme-on-warning-lighten-1: 27, 23, 20;
+  --v-theme-on-error: 27, 23, 20;
+  --v-theme-on-error-darken-1: 27, 23, 20;
+  --v-theme-on-error-lighten-1: 27, 23, 20;
+  --mp-paper-2: #211B17;
+  --mp-ink-2: #B8AB9F;
+  --mp-line: rgba(255, 240, 225, .12);
+  --mp-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 30px -14px rgba(0, 0, 0, .6);
+  --mp-shadow-hover: 0 2px 4px rgba(0, 0, 0, .4), 0 18px 36px -14px rgba(0, 0, 0, .75);
+}
+
+/* Subtitles: muted by colour rather than opacity, so links inside them keep their full contrast. */
+.v-application .v-list-item-subtitle,
+.v-application .v-card-subtitle { opacity: 1; color: var(--mp-ink-2); }
+.v-application .v-list-item--active .v-list-item-subtitle { color: inherit; }
+
+/* Mealie paints the <html> background inline to avoid a flash; keep overscroll on-palette. */
+html:has(.v-application.v-theme--light) { background-color: #FBF8F3 !important; }
+html:has(.v-application.v-theme--dark)  { background-color: #1B1714 !important; }
+
+.v-application { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: rgba(var(--v-theme-primary), .22); }
+* { scrollbar-width: thin; scrollbar-color: var(--mp-line) transparent; }
+:focus-visible { outline: 2px solid rgb(var(--v-theme-accent)); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ 2. top bar */
+.v-app-bar.v-toolbar.bg-primary {
+  background: rgb(var(--v-theme-surface)) !important;
+  color: rgb(var(--v-theme-on-surface)) !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid var(--mp-line);
+}
+.v-app-bar .v-toolbar-title {
+  font-family: var(--mp-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: -.01em;
+  color: rgb(var(--v-theme-primary));
+}
+.v-app-bar .v-btn.text-white,
+.v-app-bar .v-btn--icon { color: rgb(var(--v-theme-primary)) !important; }
+.v-app-bar .v-btn:not(.v-btn--icon) { color: var(--mp-ink-2); }
+.v-app-bar .v-field.bg-primary-darken-1 {
+  background: var(--mp-paper-2) !important;
+  color: rgb(var(--v-theme-on-surface)) !important;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--mp-field-border);
+}
+.v-app-bar .v-field input::placeholder { color: var(--mp-ink-2); opacity: 1; }
+.v-app-bar .v-field .v-icon { color: var(--mp-ink-2) !important; }
+
+/* ------------------------------------------------------------------ 3. sidebar */
+.v-navigation-drawer {
+  background: var(--mp-paper-2) !important;
+  border-right: 1px solid var(--mp-line) !important;
+  box-shadow: none !important;
+}
+.v-navigation-drawer .v-divider { opacity: 1; border-color: var(--mp-line); margin: 8px 16px; }
+.v-navigation-drawer .v-list { padding: 4px 10px; }
+.v-navigation-drawer .v-list-item--nav {
+  border-radius: 12px !important;
+  margin: 2px 0;
+  color: rgb(var(--v-theme-on-surface));
+}
+.v-navigation-drawer .v-list-item--nav .v-icon { opacity: .72; }
+.v-navigation-drawer .v-list-item--nav:hover .v-icon { opacity: 1; }
+.v-navigation-drawer .v-list-item-title { font-size: .92rem; font-weight: 500; letter-spacing: .005em; }
+.v-navigation-drawer .v-list-item--active {
+  background: rgba(var(--v-theme-primary), .13) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+}
+.v-navigation-drawer .v-list-item--active .v-list-item-title { font-weight: 700; }
+.v-navigation-drawer .v-list-item--active .v-icon { opacity: 1; color: rgb(var(--v-theme-primary)); }
+.v-navigation-drawer .v-list-item--active > .v-list-item__overlay { opacity: 0 !important; }
+
+/* profile block at the top of the drawer */
+.v-navigation-drawer .v-list-item--two-line { border-radius: 12px !important; margin: 6px 10px 0; width: auto; }
+.v-navigation-drawer .v-list-item--two-line .v-list-item-title { font-family: var(--mp-serif); font-size: 1.08rem; font-weight: 500; }
+.v-navigation-drawer .v-avatar { box-shadow: 0 0 0 2px rgb(var(--v-theme-surface)), 0 0 0 3px var(--mp-line); }
+
+/* the Create button: tonal, so the page's own call to action keeps the strongest colour
+   (one clay-filled button per screen) */
+.v-navigation-drawer > .v-navigation-drawer__content > .v-btn.v-btn--rounded {
+  margin: 14px 12px 10px !important;
+  background: rgba(var(--v-theme-primary), .13) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.v-navigation-drawer > .v-navigation-drawer__content > .v-btn.v-btn--rounded:hover { background: rgba(var(--v-theme-primary), .2) !important; }
+.v-navigation-drawer > .v-navigation-drawer__content > .v-btn.v-btn--rounded .v-icon { color: inherit !important; }
+
+/* ------------------------------------------------------------------ 4. buttons, chips, fields */
+.v-btn:not(.v-btn--icon):not(.v-btn--fab) { border-radius: 999px; font-weight: 600; letter-spacing: .005em; }
+.v-btn--variant-elevated, .v-btn--variant-flat { box-shadow: none !important; }
+.v-btn--variant-outlined { border-color: var(--mp-ink-2) !important; }
+/* Mealie paints secondary toolbar actions (Add Filter, sort, Reset) in the accent colour.
+   Make them tonal so clay is kept for the one main action on a screen. */
+.v-btn.bg-accent:not(.cta) {
+  background: rgba(var(--v-theme-primary), .13) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+}
+.v-btn.bg-accent:not(.cta):hover { background: rgba(var(--v-theme-primary), .2) !important; }
+.v-btn--size-small:not(.v-btn--icon) { padding-inline: 14px; }
+
+.v-chip--label { border-radius: 999px; }
+.v-chip.bg-accent {
+  background: rgba(var(--v-theme-primary), .12) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.v-chip.bg-accent:hover { background: rgba(var(--v-theme-primary), .2) !important; }
+/* selected chips use the primary colour, never clay, and carry a border as well as a tint */
+.v-chip.v-chip--selected {
+  background: rgba(var(--v-theme-primary), .13) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+  box-shadow: inset 0 0 0 1px rgb(var(--v-theme-primary));
+}
+
+.v-field { --v-field-border-radius: 14px; }
+.v-field--variant-filled, .v-field--variant-solo-filled { background: var(--mp-paper-2); }
+.v-field--variant-outlined .v-field__outline { color: var(--mp-field-border); --v-field-border-opacity: 1; }
+.v-field--variant-filled, .v-field--variant-solo-filled { box-shadow: inset 0 0 0 1px var(--mp-field-border); }
+.v-field--focused.v-field--variant-filled, .v-field--focused.v-field--variant-solo-filled { box-shadow: inset 0 0 0 2px rgb(var(--v-theme-accent)); }
+.v-field--focused .v-field__outline { color: rgb(var(--v-theme-accent)); }
+.v-field--variant-filled .v-field__overlay { border-radius: inherit; }
+
+/* ------------------------------------------------------------------ 5. cards */
+.v-main .v-card:not([class*="bg-"]) {
+  background: rgb(var(--v-theme-surface));
+  border-radius: var(--mp-r);
+}
+/* flat cards are layout shells (the recipe page, for one): let the paper show through */
+.v-main .v-card.v-card--flat:not([class*="bg-"]) { background: transparent; }
+.v-main .v-card--variant-elevated:not(.elevation-0):not(.v-card--flat) {
+  box-shadow: none !important;
+  border: 1px solid var(--mp-line);
+}
+
+/* recipe cards in the explorer */
+.v-main a.v-card.v-card--link:has(.recipe-card-footer) {
+  border-radius: var(--mp-r);
+  overflow: hidden;
+  transition: transform .25s var(--mp-ease), box-shadow .25s var(--mp-ease), border-color .25s var(--mp-ease);
+}
+.v-main a.v-card.v-card--link:has(.recipe-card-footer):hover {
+  box-shadow: var(--mp-shadow-hover) !important;
+  border-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v-main a.v-card.v-card--link:has(.recipe-card-footer):hover { transform: translateY(-3px); }
+}
+.v-main a.v-card:has(.recipe-card-footer) .v-card-title {
+  font-family: var(--mp-serif);
+  font-size: 1.14rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.005em;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+  padding-top: 14px;
+  padding-bottom: 4px;
+}
+.recipe-card-tags { min-height: 30px; }
+.recipe-card-tags .v-chip { font-size: .72rem; height: 22px; padding: 0 10px; }
+.recipe-card-actions .v-btn { color: var(--mp-ink-2) !important; }
+/* stars use the warning (honey) colour so clay stays reserved for the main action */
+.rating-display .star { color: rgb(var(--v-theme-warning)) !important; font-size: 1.05rem; }
+.rating-display .star-empty { color: rgba(var(--v-theme-warning), .8) !important; }
+/* the interactive stars on the recipe page */
+.v-main .v-rating .v-btn, .v-main .v-rating .v-icon { color: rgb(var(--v-theme-warning)) !important; }
+
+/* ------------------------------------------------------------------ 6. page headings */
+.v-main h2.text-h5, .v-main .v-card-title.headline, .v-main .text-h4, .v-main .text-h5,
+.v-main .text-headline-small, .v-main .text-headline-medium, .v-main .text-headline-large {
+  font-family: var(--mp-serif);
+  font-weight: 500 !important;
+  letter-spacing: -.01em;
+  opacity: 1 !important;
+}
+.v-main h2.text-h5, .v-main .v-card-title.headline { font-size: 1.6rem; line-height: 1.2; }
+.v-main .text-headline-small { font-size: 1.9rem !important; line-height: 1.15 !important; }
+.v-main .text-headline-small + .v-spacer { min-width: 8px; }
+.v-main .v-row > .v-icon + .text-headline-small { margin-left: 4px; }
+.v-main .v-row > .v-icon.v-icon--size-large { color: rgb(var(--v-theme-primary)); }
+
+/* ------------------------------------------------------------------ 7. recipe page */
+.v-main .v-card-text .v-card-title.text-h5 {
+  font-size: clamp(1.8rem, 2.3vw, 2.4rem) !important;
+  line-height: 1.14 !important;
+  font-weight: 500 !important;
+  letter-spacing: -.02em;
+  padding-bottom: 10px !important;
+  text-wrap: balance;
+}
+.v-main .v-img[style*="zoom-in"] {
+  border-radius: var(--mp-r-xl);
+  box-shadow: var(--mp-shadow);
+  margin-block: 12px;
+}
+.fixed-bar { background: transparent !important; }
+.fixed-bar .v-btn.bg-info {
+  background: rgb(var(--v-theme-surface)) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+  box-shadow: inset 0 0 0 1px var(--mp-line) !important;
+}
+.fixed-bar .v-btn.bg-info .v-icon { color: rgb(var(--v-theme-primary)) !important; }
+.fixed-bar .v-btn.bg-info:hover { background: rgba(var(--v-theme-primary), .12) !important; }
+
+.ingredient-list-item { border-bottom: 1px solid var(--mp-line); border-radius: 0 !important; }
+.ingredient-list-item:last-child { border-bottom: 0; }
+.ingredient-item { font-size: 1.02rem !important; line-height: 1.5; font-weight: 400; }
+.ingredient-item strong, .ingredient-item b { font-weight: 600; }
+
+.list-group-item > .v-card:not(.recipe-step--view) {
+  border-radius: var(--mp-r) !important;
+  border: 1px solid var(--mp-line) !important;
+  box-shadow: none !important;
+  transition: border-color .2s, background .2s;
+}
+.list-group-item > .v-card:not(.recipe-step--view):hover { border-color: rgba(var(--v-theme-accent), .5) !important; }
+.list-group-item > .v-card:not(.recipe-step--view) .v-card-title {
+  font-family: var(--mp-serif);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: .72rem !important;
+  font-weight: 700;
+  color: rgb(var(--v-theme-accent));
+  padding-bottom: 0;
+}
+.list-group-item > .v-card:not(.recipe-step--view) .v-card-text { font-size: 1.04rem; line-height: 1.7; }
+
+/* ------------------------------------------------------------------ 8. meal planner and lists */
+/* Mealie marks "today" and highlighted rows with a thick left border; with rounded corners that
+   becomes a crescent, so draw it as a small inset bar instead. */
+.v-main .left-border, .v-main .left-warning-border, .v-main .v-card.border-s-lg {
+  border-left-width: 1px !important;
+  border-inline-start-width: 1px !important;
+  position: relative;
+}
+.v-main .left-border, .v-main .v-card.border-s-lg { border-left-color: var(--mp-line) !important; border-inline-start-color: var(--mp-line) !important; }
+.v-main .left-border::before, .v-main .left-warning-border::before, .v-main .v-card.border-s-lg::before {
+  content: "";
+  position: absolute;
+  left: 6px; top: 24%; bottom: 24%;
+  width: 3px;
+  border-radius: 3px;
+  background: rgb(var(--v-theme-primary));
+  z-index: 1;
+}
+.v-main .left-warning-border::before { background: rgb(var(--v-theme-warning)); }
+.v-main .v-card.left-border, .v-main .v-card.left-warning-border, .v-main .v-card.border-s-lg { border-radius: var(--mp-r) !important; }
+
+.v-list { background: transparent; }
+.v-main .v-list-item { border-radius: 12px; }
+.v-selection-control .v-icon { opacity: .9; }
+
+/* ------------------------------------------------------------------ 9. overlays */
+.v-overlay__content > .v-card { border-radius: var(--mp-r-lg) !important; box-shadow: var(--mp-shadow-hover) !important; border: 1px solid var(--mp-line); }
+.v-overlay__content > .v-list { border-radius: var(--mp-r) !important; border: 1px solid var(--mp-line); box-shadow: var(--mp-shadow-hover) !important; background: rgb(var(--v-theme-surface)); }
+.v-snackbar__wrapper { border-radius: 14px !important; }
+.v-tooltip > .v-overlay__content { border-radius: 8px; font-size: .78rem; }
+
+/* ------------------------------------------------------------------ 10. touch devices */
+/* 44 px minimum targets wherever a finger is likely (spec: Responsive behavior) */
+@media (pointer: coarse), (max-width: 959px) {
+  .v-main .v-btn--icon.v-btn--size-default,
+  .v-main .v-btn--icon.v-btn--size-small { --v-btn-height: 44px; width: 44px; height: 44px; }
+  .v-main .v-chip--link, .v-main .v-chip--selected, .v-main .v-chip-group .v-chip { min-height: 44px; }
+  .v-main .v-list-item--link { min-height: 48px; }
+}
+
+} /* end @media screen */

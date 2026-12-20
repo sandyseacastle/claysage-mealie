@@ -1,0 +1,49 @@
+# Clay and Sage for Mealie, as a Docker Compose override.
+#
+# Put this file next to your Mealie docker-compose.yml, and keep the dist/ and fonts/ folders of this
+# repository next to it too (or change the volume paths below). Then run:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.override.yml up -d
+#
+# (Compose reads a file named docker-compose.override.yml on its own, so a plain `docker compose up -d` works too.)
+#
+# What it does
+#  - Adds an nginx container in front of Mealie. It serves the stylesheet and fonts and adds one
+#    <link> tag to Mealie's HTML. Mealie itself is not changed.
+#  - Sets Mealie's THEME_* colours (sage = primary, clay = accent). Themes apply to every user.
+#  - Assumes your Mealie service is named "mealie" and listens on 9000, as in Mealie's own example.
+#
+# To switch the theme off, remove this file and run `docker compose up -d --remove-orphans`.
+
+services:
+  mealie:
+    # nginx takes over the published port. Needs Docker Compose 2.24 or newer; on older versions
+    # delete the `ports:` entry from your own mealie service instead.
+    ports: !reset []
+    environment:
+      THEME_LIGHT_PRIMARY: '#4A6642'    # sage: navigation, links, tags
+      THEME_LIGHT_ACCENT: '#A8421C'     # clay: main buttons, stars, step numbers
+      THEME_LIGHT_SECONDARY: '#6A5E55'
+      THEME_LIGHT_SUCCESS: '#277F4D'
+      THEME_LIGHT_INFO: '#2160B0'
+      THEME_LIGHT_WARNING: '#8C6700'
+      THEME_LIGHT_ERROR: '#A8112F'
+      THEME_DARK_PRIMARY: '#A9C79B'
+      THEME_DARK_ACCENT: '#F0996A'
+      THEME_DARK_SECONDARY: '#C9BCB0'
+      THEME_DARK_SUCCESS: '#6BD08F'
+      THEME_DARK_INFO: '#78B2F2'
+      THEME_DARK_WARNING: '#F2C14E'
+      THEME_DARK_ERROR: '#F2788F'
+
+  theme:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - mealie
+    ports:
+      - "9925:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./dist:/usr/share/theme:ro
+      - ./fonts:/usr/share/theme-fonts:ro

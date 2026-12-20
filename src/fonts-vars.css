@@ -1,0 +1,5 @@
+/* Put the bundled fonts in front of the system stacks. */
+:root {
+  --mp-serif: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", "DejaVu Serif", serif;
+  --v-font-body: "Figtree Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
